@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>لوحة تحكم إدارة المدرسة | School Management Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #dbeafe;
+            --secondary: #10b981;
+            --secondary-light: #d1fae5;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --info: #0ea5e9;
+            --dark: #0f172a;
+            --dark-gray: #1e293b;
+            --gray: #64748b;
+            --light-gray: #f1f5f9;
+            --lighter-gray: #f8fafc;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: var(--lighter-gray);
+            color: var(--dark-gray);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, var(--dark-gray) 0%, var(--dark) 100%);
+            color: var(--white);
+            padding: 2rem 1.5rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            margin: 0.5rem 0;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: rgba(255, 255, 255, 0.7);
+            border: 2px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary-light);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--white);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .header-subtitle {
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--light-gray);
+            padding-bottom: 0;
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .tab-btn:hover {
+            color: var(--dark-gray);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 1px solid var(--light-gray);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark-gray);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: var(--lighter-gray);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-row-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--lighter-gray);
+            border-radius: 0.75rem;
+            border: 2px solid var(--light-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            font-weight: 500;
+            flex: 1;
+            margin: 0;
+        }
+
+        .btn {
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark-gray);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--light-gray);
+            box-shadow: var(--shadow-sm);
+            border-right: 4px solid var(--primary);
+        }
+
+        .kpi-card.accent-success {
+            border-right-color: var(--secondary);
+        }
+
+        .kpi-card.accent-danger {
+            border-right-color: var(--danger);
+        }
+
+        .kpi-card.accent-warning {
+            border-right-color: var(--warning);
+        }
+
+        .kpi-label {
+            color: var(--gray);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .kpi-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--light-gray);
+            font-size: 0.875rem;
+            color: var(--gray);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid var(--light-gray);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+
+        .insights-container {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 1px solid var(--light-gray);
+            box-shadow: var(--shadow-sm);
+            margin-top: 2rem;
+        }
+
+        .insights-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+        }
+
+        .insight-item {
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 0.75rem;
+            border-left: 4px solid;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .insight-item.info {
+            background: #e0f2fe;
+            border-left-color: var(--info);
+        }
+
+        .insight-item.warning {
+            background: var(--warning-light);
+            border-left-color: var(--warning);
+        }
+
+        .insight-item.success {
+            background: var(--secondary-light);
+            border-left-color: var(--secondary);
+        }
+
+        .insight-item.danger {
+            background: var(--danger-light);
+            border-left-color: var(--danger);
+        }
+
+        .insight-content h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .insight-content p {
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .input-section {
+            display: none;
+        }
+
+        .input-section.active {
+            display: block;
+        }
+
+        /* ======== RESPONSIVE DESIGN ======== */
+        
+        /* Small devices (phones) - 320px and up */
+        @media (max-width: 480px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 1rem;
+                top: auto;
+                sticky: none;
+            }
+
+            .logo {
+                margin-bottom: 1rem;
+                font-size: 1.1rem;
+                padding-bottom: 1rem;
+            }
+
+            .nav-item {
+                padding: 0.75rem 1rem;
+                font-size: 0.95rem;
+                min-height: 44px;
+                gap: 0.75rem;
+            }
+
+            .nav-item span:last-child {
+                word-wrap: break-word;
+            }
+
+            .header {
+                padding: 1rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .header-title {
+                font-size: 1.3rem;
+            }
+
+            .content {
+                padding: 1rem;
+            }
+
+            .tabs-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                gap: 0.5rem;
+            }
+
+            .tab-btn {
+                padding: 0.75rem 1rem;
+                font-size: 0.85rem;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .card {
+                padding: 1rem;
+                border-radius: 0.75rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .card-header {
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+                padding-bottom: 1rem;
+            }
+
+            .card-title {
+                font-size: 1.1rem;
+            }
+
+            .form-row,
+            .form-row-2,
+            .form-row-3,
+            .form-row-4 {
+                grid-template-columns: 1fr !important;
+                gap: 1rem !important;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+
+            .checkbox-item {
+                padding: 0.75rem;
+            }
+
+            .button-group {
+                gap: 0.5rem;
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 0.875rem 1rem;
+                font-size: 0.95rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .kpi-card {
+                border-radius: 0.75rem;
+                padding: 1rem;
+            }
+
+            .kpi-value {
+                font-size: 1.75rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .chart-wrapper {
+                height: 250px;
+            }
+
+            .form-group label {
+                font-size: 0.9rem;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 0.75rem 1rem;
+                font-size: 1rem;
+            }
+
+            textarea {
+                min-height: 100px;
+            }
+        }
+
+        /* Medium devices (tablets, small laptops) - 481px to 768px */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 1.5rem;
+                top: auto;
+            }
+
+            .logo {
+                margin-bottom: 1.5rem;
+                font-size: 1.15rem;
+            }
+
+            .nav-item {
+                padding: 0.875rem 1.25rem;
+                min-height: 44px;
+            }
+
+            .header {
+                padding: 1.25rem 1.5rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-title {
+                font-size: 1.5rem;
+            }
+
+            .content {
+                padding: 1.5rem;
+            }
+
+            .tabs-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .tab-btn {
+                padding: 0.875rem 1.25rem;
+                font-size: 0.95rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .form-row,
+            .form-row-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-row-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-row-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .checkbox-group {
+                grid-template-columns: 2fr;
+            }
+
+            .button-group {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-wrapper {
+                height: 280px;
+            }
+        }
+
+        /* Large devices (desktop) - 769px and up */
+        @media (min-width: 769px) {
+            .container {
+                flex-direction: row;
+            }
+
+            .sidebar {
+                width: 260px;
+                height: 100vh;
+                position: sticky;
+                top: 0;
+            }
+
+            .main-content {
+                flex: 1;
+            }
+
+            .header {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .content {
+                padding: 2rem;
+            }
+
+            .form-row-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .form-row-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .checkbox-group {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+
+            .charts-grid {
+                grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            }
+
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+
+        /* Extra large devices (large desktops) - 1200px and up */
+        @media (min-width: 1200px) {
+            .content {
+                padding: 2.5rem;
+            }
+
+            .card {
+                padding: 2.5rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            }
+
+            .chart-wrapper {
+                height: 350px;
+            }
+        }
+
+        /* Touch devices optimization */
+        @media (hover: none) and (pointer: coarse) {
+            .nav-item,
+            .tab-btn,
+            .btn {
+                min-height: 44px;
+                min-width: 44px;
+            }
+
+            .checkbox-item {
+                min-height: 48px;
+            }
+        }
+
+        /* Landscape orientation */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .header {
+                padding: 0.75rem 1rem;
+            }
+
+            .header-title {
+                font-size: 1.25rem;
+            }
+
+            .content {
+                padding: 1rem;
+            }
+
+            .chart-wrapper {
+                height: 250px;
+            }
+
+            .card {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            .sidebar,
+            .header,
+            .button-group,
+            .tabs-container {
+                display: none;
+            }
+
+            .content {
+                padding: 0;
+            }
+
+            .card {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-gray);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--dark-gray);
+        }
+
+        /* Fix for safe area (notch support) */
+        @supports (padding: max(0px)) {
+            body {
+                padding-left: max(0px, env(safe-area-inset-left));
+                padding-right: max(0px, env(safe-area-inset-right));
+            }
+
+            .sidebar {
+                padding-top: max(1rem, env(safe-area-inset-top));
+                padding-bottom: max(1rem, env(safe-area-inset-bottom));
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="logo">
+                <span>📚</span>
+                <span>إدارة المدرسة</span>
+            </div>
+
+            <div class="nav-item active" onclick="navigateTo('input')">
+                <span>📝</span>
+                <span>إدخال البيانات</span>
+            </div>
+            <div class="nav-item" onclick="navigateTo('dashboard')">
+                <span>📊</span>
+                <span>لوحة التحكم</span>
+            </div>
+            <div class="nav-item" onclick="exportToCSV()">
+                <span>⬇️</span>
+                <span>تصدير CSV</span>
+            </div>
+            <div class="nav-item" onclick="window.print()">
+                <span>🖨️</span>
+                <span>طباعة</span>
+            </div>
+            <div class="nav-item" onclick="clearData()">
+                <span>🗑️</span>
+                <span>حذف البيانات</span>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <!-- HEADER -->
+            <div class="header">
+                <div>
+                    <div class="header-title" id="pageTitle">إدخال البيانات اليومية</div>
+                    <div class="header-subtitle" id="pageSubtitle">أدر بيانات المدرسة بكفاءة</div>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="content">
+                <!-- INPUT TAB -->
+                <div id="input" class="tab-content active">
+                    <div class="tabs-container">
+                        <button class="tab-btn active" onclick="switchSection('overview')">🏫 نظرة عامة</button>
+                        <button class="tab-btn" onclick="switchSection('teachers')">👨‍🏫 المعلمون</button>
+                        <button class="tab-btn" onclick="switchSection('admin')">👨‍💼 الإدارة</button>
+                        <button class="tab-btn" onclick="switchSection('students')">🎓 الطلاب</button>
+                        <button class="tab-btn" onclick="switchSection('operations')">📋 العمليات</button>
+                        <button class="tab-btn" onclick="switchSection('incidents')">⚠️ الحوادث</button>
+                    </div>
+
+                    <!-- Overview Section -->
+                    <div id="overview" class="input-section active">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">🏫 نظرة عامة على المدرسة</div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>التاريخ</label>
+                                    <input type="date" id="schoolDate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>اليوم</label>
+                                    <input type="text" id="dayName" placeholder="السبت" disabled style="background: var(--lighter-gray);">
+                                </div>
+                            </div>
+                            <div class="form-row-4">
+                                <div class="form-group">
+                                    <label>عدد الفصول</label>
+                                    <input type="number" id="totalClasses" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد المعلمين</label>
+                                    <input type="number" id="totalTeachers" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد الطلاب</label>
+                                    <input type="number" id="totalStudents" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد الموظفين الإداريين</label>
+                                    <input type="number" id="totalAdminStaff" placeholder="0" min="0">
+                                </div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>عدد المستخدمين (الحارس - عمال النظافة - عمال الخدمات)</label>
+                                    <input type="number" id="newUsers" placeholder="0" min="0" title="الحارس وعمال النظافة والخدمات">
+                                </div>
+                                <div class="form-group">
+                                    <label>حالة النظام</label>
+                                    <select id="systemStatus" style="accent-color: var(--primary);">
+                                        <option value="ممتاز">✅ ممتاز</option>
+                                        <option value="جيد جداً">✅ جيد جداً</option>
+                                        <option value="جيد">👍 جيد</option>
+                                        <option value="متوسط">⚠️ متوسط</option>
+                                        <option value="يحتاج متابعة">❌ يحتاج متابعة</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>ملاحظات عامة على المدرسة</label>
+                                <textarea id="schoolNotes" placeholder="أضف ملاحظات عامة على أداء المدرسة..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Teachers Section -->
+                    <div id="teachers" class="input-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">👨‍🏫 حالة المعلمين</div>
+                            </div>
+                            <div class="form-row-4">
+                                <div class="form-group">
+                                    <label>حاضرون</label>
+                                    <input type="number" id="teachersPresent" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>غائبون</label>
+                                    <input type="number" id="teachersAbsent" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>متأخرون</label>
+                                    <input type="number" id="teachersLate" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>استئذان</label>
+                                    <input type="number" id="teachersExcused" placeholder="0" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>عدد حصص الانتظار</label>
+                                <input type="number" id="waitingClasses" placeholder="0" min="0" title="الحصص الناتجة عن غياب المعلمين">
+                            </div>
+                            <div class="form-group">
+                                <label>ملاحظات عن أداء المعلمين</label>
+                                <textarea id="teachersNotes" placeholder="أضف ملاحظات عن الأداء والالتزام..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Section -->
+                    <div id="admin" class="input-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">👨‍💼 حالة الموظفين الإداريين</div>
+                            </div>
+                            <div class="form-row-4">
+                                <div class="form-group">
+                                    <label>حاضرون</label>
+                                    <input type="number" id="adminPresent" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>غائبون</label>
+                                    <input type="number" id="adminAbsent" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>متأخرون</label>
+                                    <input type="number" id="adminLate" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>استئذان</label>
+                                    <input type="number" id="adminExcused" placeholder="0" min="0">
+                                </div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>عدد المعاملات الصادرة</label>
+                                    <input type="number" id="outgoingDocuments" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد المعاملات الواردة</label>
+                                    <input type="number" id="incomingDocuments" placeholder="0" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>ملاحظات عن أداء الإدارة</label>
+                                <textarea id="adminNotes" placeholder="أضف ملاحظات عن كفاءة الموظفين الإداريين..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Students Section -->
+                    <div id="students" class="input-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">🎓 حالة الطلاب</div>
+                            </div>
+                            <div class="form-row-4">
+                                <div class="form-group">
+                                    <label>حاضرون</label>
+                                    <input type="number" id="studentsPresent" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>غائبون</label>
+                                    <input type="number" id="studentsAbsent" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>متأخرون</label>
+                                    <input type="number" id="studentsLate" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>استئذان</label>
+                                    <input type="number" id="studentsExcused" placeholder="0" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>الطلاب الذين شاركوا في الأنشطة</label>
+                                <input type="number" id="studentsParticipantInActivities" placeholder="0" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>ملاحظات عن أداء الطلاب</label>
+                                <textarea id="studentsNotes" placeholder="أضف ملاحظات عن الأداء والسلوك والتحصيل..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Operations Section -->
+                    <div id="operations" class="input-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">📋 العمليات اليومية</div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>عدد مناوبي الإشراف</label>
+                                    <input type="number" id="supervisionDutyCount" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد مواقع الإشراف النشطة</label>
+                                    <input type="number" id="activeSupervisionLocations" placeholder="0" min="0">
+                                </div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>عدد الأنشطة المنفذة</label>
+                                    <input type="number" id="activitiesCount" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد المشاركين في الأنشطة</label>
+                                    <input type="number" id="activitiesParticipants" placeholder="0" min="0">
+                                </div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>عدد برامج الخطة التشغيلية المنفذة لليوم</label>
+                                    <input type="number" id="operationalProgramsExecuted" placeholder="0" min="0" title="البرامج المجدولة التي تم تنفيذها اليوم">
+                                </div>
+                                <div class="form-group">
+                                    <label>أسماء البرامج المنفذة</label>
+                                    <textarea id="operationalProgramsNames" placeholder="أدرج أسماء البرامج المنفذة اليوم..." style="min-height: 50px;"></textarea>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>أنواع الأنشطة</label>
+                                <div class="checkbox-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="activityEducational" value="تعليمية">
+                                        <label for="activityEducational">تعليمية</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="activitySports" value="رياضية">
+                                        <label for="activitySports">رياضية</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="activityCultural" value="ثقافية">
+                                        <label for="activityCultural">ثقافية</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="activityAwareness" value="توعوية">
+                                        <label for="activityAwareness">توعوية</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>ملاحظات عن العمليات اليومية</label>
+                                <textarea id="operationsNotes" placeholder="أضف ملاحظات عن سير العمليات والأنشطة..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Incidents Section -->
+                    <div id="incidents" class="input-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">⚠️ الحوادث والملاحظات</div>
+                            </div>
+                            <div class="form-row-3" style="grid-template-columns: repeat(3, 1fr);">
+                                <div class="form-group">
+                                    <label>عدد الحالات السلوكية</label>
+                                    <input type="number" id="behavioralCases" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد المشاكل الطارئة</label>
+                                    <input type="number" id="emergencyIssues" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد حالات الإصابة/الحوادث</label>
+                                    <input type="number" id="injuryIncidents" placeholder="0" min="0">
+                                </div>
+                            </div>
+                            <div class="form-row-3" style="grid-template-columns: repeat(3, 1fr);">
+                                <div class="form-group">
+                                    <label>مشاكل الصيانة</label>
+                                    <input type="number" id="maintenanceIssues" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد زيارات المشرفين</label>
+                                    <input type="number" id="supervisorVisits" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد زيارات أولياء الأمور</label>
+                                    <input type="number" id="parentsVisits" placeholder="0" min="0" title="زيارات أولياء الأمور للمدرسة">
+                                </div>
+                            </div>
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>عدد الاستدعاءات لأولياء الأمور</label>
+                                    <input type="number" id="parentSummoning" placeholder="0" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد الاتصالات مع أولياء الأمور</label>
+                                    <input type="number" id="parentCalls" placeholder="0" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>تصنيف مستوى الأمن والسلامة المدرسية</label>
+                                <select id="safetyLevel" style="accent-color: var(--primary);">
+                                    <option value="آمن تماماً">✅ آمن تماماً</option>
+                                    <option value="آمن">👍 آمن</option>
+                                    <option value="متوسط">⚠️ متوسط التأهب</option>
+                                    <option value="غير آمن">❌ يحتاج تحسين</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>ملاحظات الحوادث والشكاوى</label>
+                                <textarea id="incidentsNotes" placeholder="أضف تفاصيل الحوادث والمشاكل والشكاوى والحلول المتخذة..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="saveData()">💾 حفظ البيانات</button>
+                        <button class="btn btn-secondary" onclick="resetForm()">🔄 إعادة تعيين</button>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD TAB -->
+                <div id="dashboard" class="tab-content">
+                    <!-- KPIs -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-label">معدل حضور المعلمين</div>
+                            <div class="kpi-value" id="teacherAttendanceRate">0%</div>
+                            <div class="kpi-footer">
+                                <span id="teacherAttendanceCount">0 / 0</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card accent-success">
+                            <div class="kpi-label">معدل حضور الطلاب</div>
+                            <div class="kpi-value" id="studentAttendanceRate">0%</div>
+                            <div class="kpi-footer">
+                                <span id="studentAttendanceCount">0 / 0</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-label">معدل حضور الإدارة</div>
+                            <div class="kpi-value" id="adminAttendanceRate">0%</div>
+                            <div class="kpi-footer">
+                                <span id="adminAttendanceCount">0 / 0</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card accent-danger">
+                            <div class="kpi-label">معدل الغياب</div>
+                            <div class="kpi-value" id="absenceRate">0%</div>
+                            <div class="kpi-footer">
+                                <span id="absenceCount">0 حالة</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card accent-warning">
+                            <div class="kpi-label">معدل التأخر</div>
+                            <div class="kpi-value" id="lateRate">0%</div>
+                            <div class="kpi-footer">
+                                <span id="lateCount">0</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card accent-danger">
+                            <div class="kpi-label">حصص الانتظار</div>
+                            <div class="kpi-value" id="waitingClassesKPI">0</div>
+                            <div class="kpi-footer">
+                                <span>الحصص المتأثرة</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts -->
+                    <div class="charts-grid">
+                        <div class="chart-container">
+                            <div class="chart-title">توزيع الحضور والغياب</div>
+                            <div class="chart-wrapper">
+                                <canvas id="attendanceChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <div class="chart-title">مقارنة الحضور بين المجموعات</div>
+                            <div class="chart-wrapper">
+                                <canvas id="comparisonChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <div class="chart-title">توزيع الأنشطة</div>
+                            <div class="chart-wrapper">
+                                <canvas id="activitiesChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <div class="chart-title">الحوادث اليومية</div>
+                            <div class="chart-wrapper">
+                                <canvas id="incidentsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Insights -->
+                    <div class="insights-container">
+                        <div class="insights-title">🧠 رؤى ذكية وتنبيهات</div>
+                        <div id="insightsContainer">
+                            <p style="color: var(--gray); text-align: center; padding: 2rem;">
+                                لا توجد بيانات حتى الآن
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allData = [];
+        let chartInstances = {};
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            setDefaultDate();
+            updateDashboard();
+        });
+
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('schoolDate').value = today;
+            updateDayName();
+            
+            // Update day name whenever date changes
+            document.getElementById('schoolDate').addEventListener('change', updateDayName);
+        }
+
+        function updateDayName() {
+            const dateInput = document.getElementById('schoolDate').value;
+            if (!dateInput) return;
+            
+            const date = new Date(dateInput + 'T00:00:00');
+            const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const dayName = days[date.getDay()];
+            
+            document.getElementById('dayName').value = dayName;
+        }
+
+        function navigateTo(page) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const navItems = document.querySelectorAll('.nav-item');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            navItems.forEach(item => item.classList.remove('active'));
+
+            document.getElementById(page).classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+
+            if (page === 'dashboard') {
+                document.getElementById('pageTitle').textContent = 'لوحة التحكم والتحليلات';
+                document.getElementById('pageSubtitle').textContent = 'مراقبة أداء المدرسة';
+                setTimeout(() => updateDashboard(), 100);
+            } else {
+                document.getElementById('pageTitle').textContent = 'إدخال البيانات اليومية';
+                document.getElementById('pageSubtitle').textContent = 'أدر بيانات المدرسة بكفاءة';
+            }
+        }
+
+        function switchSection(sectionName) {
+            const sections = document.querySelectorAll('.input-section');
+            const buttons = document.querySelectorAll('.tab-btn');
+
+            sections.forEach(s => s.classList.remove('active'));
+            buttons.forEach(b => b.classList.remove('active'));
+
+            document.getElementById(sectionName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function collectData() {
+            return {
+                date: document.getElementById('schoolDate').value,
+                schoolOverview: {
+                    totalClasses: parseInt(document.getElementById('totalClasses').value) || 0,
+                    totalTeachers: parseInt(document.getElementById('totalTeachers').value) || 0,
+                    totalStudents: parseInt(document.getElementById('totalStudents').value) || 0,
+                    totalAdminStaff: parseInt(document.getElementById('totalAdminStaff').value) || 0,
+                    newUsers: parseInt(document.getElementById('newUsers').value) || 0,
+                    systemStatus: document.getElementById('systemStatus').value || '',
+                    schoolNotes: document.getElementById('schoolNotes').value || ''
+                },
+                teachers: {
+                    present: parseInt(document.getElementById('teachersPresent').value) || 0,
+                    absent: parseInt(document.getElementById('teachersAbsent').value) || 0,
+                    late: parseInt(document.getElementById('teachersLate').value) || 0,
+                    excused: parseInt(document.getElementById('teachersExcused').value) || 0,
+                    waitingClasses: parseInt(document.getElementById('waitingClasses').value) || 0,
+                    notes: document.getElementById('teachersNotes').value || ''
+                },
+                admin: {
+                    present: parseInt(document.getElementById('adminPresent').value) || 0,
+                    absent: parseInt(document.getElementById('adminAbsent').value) || 0,
+                    late: parseInt(document.getElementById('adminLate').value) || 0,
+                    excused: parseInt(document.getElementById('adminExcused').value) || 0,
+                    outgoingDocuments: parseInt(document.getElementById('outgoingDocuments').value) || 0,
+                    incomingDocuments: parseInt(document.getElementById('incomingDocuments').value) || 0,
+                    notes: document.getElementById('adminNotes').value || ''
+                },
+                students: {
+                    present: parseInt(document.getElementById('studentsPresent').value) || 0,
+                    absent: parseInt(document.getElementById('studentsAbsent').value) || 0,
+                    late: parseInt(document.getElementById('studentsLate').value) || 0,
+                    excused: parseInt(document.getElementById('studentsExcused').value) || 0,
+                    participantInActivities: parseInt(document.getElementById('studentsParticipantInActivities').value) || 0,
+                    notes: document.getElementById('studentsNotes').value || ''
+                },
+                operations: {
+                    supervisionDutyCount: parseInt(document.getElementById('supervisionDutyCount').value) || 0,
+                    activeSupervisionLocations: parseInt(document.getElementById('activeSupervisionLocations').value) || 0,
+                    activitiesCount: parseInt(document.getElementById('activitiesCount').value) || 0,
+                    activitiesParticipants: parseInt(document.getElementById('activitiesParticipants').value) || 0,
+                    operationalProgramsExecuted: parseInt(document.getElementById('operationalProgramsExecuted').value) || 0,
+                    operationalProgramsNames: document.getElementById('operationalProgramsNames').value || '',
+                    activityTypes: Array.from(document.querySelectorAll('.checkbox-group input:checked')).map(cb => cb.value),
+                    notes: document.getElementById('operationsNotes').value || ''
+                },
+                incidents: {
+                    behavioralCases: parseInt(document.getElementById('behavioralCases').value) || 0,
+                    emergencyIssues: parseInt(document.getElementById('emergencyIssues').value) || 0,
+                    injuryIncidents: parseInt(document.getElementById('injuryIncidents').value) || 0,
+                    maintenanceIssues: parseInt(document.getElementById('maintenanceIssues').value) || 0,
+                    supervisorVisits: parseInt(document.getElementById('supervisorVisits').value) || 0,
+                    parentsVisits: parseInt(document.getElementById('parentsVisits').value) || 0,
+                    parentSummoning: parseInt(document.getElementById('parentSummoning').value) || 0,
+                    parentCalls: parseInt(document.getElementById('parentCalls').value) || 0,
+                    safetyLevel: document.getElementById('safetyLevel').value || '',
+                    notes: document.getElementById('incidentsNotes').value || ''
+                }
+            };
+        }
+
+        function saveData() {
+            const formData = collectData();
+
+            if (!formData.date) {
+                alert('⚠️ الرجاء تحديد التاريخ');
+                return;
+            }
+
+            const hasData = Object.values(formData).some(v => 
+                typeof v === 'object' ? Object.values(v).some(val => val > 0 || (Array.isArray(val) && val.length > 0)) : v > 0
+            );
+
+            if (!hasData) {
+                alert('⚠️ الرجاء إدخال بيانات');
+                return;
+            }
+
+            const existingIndex = allData.findIndex(d => d.date === formData.date);
+            if (existingIndex !== -1) {
+                allData[existingIndex] = formData;
+            } else {
+                allData.push(formData);
+            }
+
+            localStorage.setItem('schoolData', JSON.stringify(allData));
+            alert('✅ تم حفظ البيانات بنجاح!');
+
+            // Move to next section
+            const sections = ['overview', 'teachers', 'admin', 'students', 'operations', 'incidents'];
+            const buttons = document.querySelectorAll('.tab-btn');
+            const currentButton = document.querySelector('.tab-btn.active');
+            const currentIndex = Array.from(buttons).indexOf(currentButton);
+
+            if (currentIndex < sections.length - 1) {
+                buttons[currentIndex + 1].click();
+            } else {
+                alert('🎉 تم إدخال جميع البيانات!\n📊 ذهاب إلى لوحة التحكم...');
+                document.querySelectorAll('.nav-item')[1].click();
+            }
+        }
+
+        function resetForm() {
+            document.querySelectorAll('input[type="number"], textarea').forEach(input => input.value = '');
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            setDefaultDate();
+        }
+
+        function updateDashboard() {
+            if (allData.length === 0) return;
+
+            const d = allData[allData.length - 1];
+            
+            // Update KPIs
+            const tt = d.schoolOverview.totalTeachers || 1;
+            const ts = d.schoolOverview.totalStudents || 1;
+            const ta = d.schoolOverview.totalAdminStaff || 1;
+            const totalPeople = tt + ts + ta;
+
+            const teacherAttendance = ((d.teachers.present / tt) * 100).toFixed(1);
+            const studentAttendance = ((d.students.present / ts) * 100).toFixed(1);
+            const adminAttendance = ((d.admin.present / ta) * 100).toFixed(1);
+            const absenceRate = (((d.teachers.absent + d.students.absent + d.admin.absent) / totalPeople) * 100).toFixed(1);
+            const lateRate = (((d.teachers.late + d.students.late + d.admin.late) / totalPeople) * 100).toFixed(1);
+
+            document.getElementById('teacherAttendanceRate').textContent = teacherAttendance + '%';
+            document.getElementById('teacherAttendanceCount').textContent = `${d.teachers.present} / ${tt}`;
+            document.getElementById('studentAttendanceRate').textContent = studentAttendance + '%';
+            document.getElementById('studentAttendanceCount').textContent = `${d.students.present} / ${ts}`;
+            document.getElementById('adminAttendanceRate').textContent = adminAttendance + '%';
+            document.getElementById('adminAttendanceCount').textContent = `${d.admin.present} / ${ta}`;
+            document.getElementById('absenceRate').textContent = absenceRate + '%';
+            document.getElementById('absenceCount').textContent = (d.teachers.absent + d.students.absent + d.admin.absent) + ' حالة';
+            document.getElementById('lateRate').textContent = lateRate + '%';
+            document.getElementById('lateCount').textContent = (d.teachers.late + d.students.late + d.admin.late) + ' متأخر';
+            document.getElementById('waitingClassesKPI').textContent = d.teachers.waitingClasses;
+
+            updateCharts();
+            generateInsights();
+        }
+
+        function updateCharts() {
+            if (allData.length === 0) return;
+
+            const d = allData[allData.length - 1];
+
+            // Attendance Chart
+            const ctx1 = document.getElementById('attendanceChart');
+            if (ctx1) {
+                if (chartInstances.attendance) chartInstances.attendance.destroy();
+                chartInstances.attendance = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: ['حاضرون', 'غائبون', 'متأخرون', 'استئذان'],
+                        datasets: [
+                            { label: 'المعلمون', data: [d.teachers.present, d.teachers.absent, d.teachers.late, d.teachers.excused], backgroundColor: '#2563eb', borderRadius: 6 },
+                            { label: 'الطلاب', data: [d.students.present, d.students.absent, d.students.late, d.students.excused], backgroundColor: '#10b981', borderRadius: 6 },
+                            { label: 'الإدارة', data: [d.admin.present, d.admin.absent, d.admin.late, d.admin.excused], backgroundColor: '#f59e0b', borderRadius: 6 }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+            }
+
+            // Comparison Chart
+            const ctx2 = document.getElementById('comparisonChart');
+            if (ctx2) {
+                if (chartInstances.comparison) chartInstances.comparison.destroy();
+                chartInstances.comparison = new Chart(ctx2, {
+                    type: 'line',
+                    data: {
+                        labels: allData.map(d => new Date(d.date).toLocaleDateString('ar-SA')),
+                        datasets: [
+                            {
+                                label: 'المعلمون %',
+                                data: allData.map(d => ((d.teachers.present / (d.schoolOverview.totalTeachers || 1)) * 100).toFixed(1)),
+                                borderColor: '#2563eb',
+                                tension: 0.4,
+                                fill: false,
+                                borderWidth: 3
+                            },
+                            {
+                                label: 'الطلاب %',
+                                data: allData.map(d => ((d.students.present / (d.schoolOverview.totalStudents || 1)) * 100).toFixed(1)),
+                                borderColor: '#10b981',
+                                tension: 0.4,
+                                fill: false,
+                                borderWidth: 3
+                            }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, max: 100 } } }
+                });
+            }
+
+            // Activities Chart
+            const ctx3 = document.getElementById('activitiesChart');
+            if (ctx3) {
+                if (chartInstances.activities) chartInstances.activities.destroy();
+                const activityTypes = {
+                    'تعليمية': allData.filter(d => d.operations.activityTypes.includes('تعليمية')).length,
+                    'رياضية': allData.filter(d => d.operations.activityTypes.includes('رياضية')).length,
+                    'ثقافية': allData.filter(d => d.operations.activityTypes.includes('ثقافية')).length,
+                    'توعوية': allData.filter(d => d.operations.activityTypes.includes('توعوية')).length
+                };
+                chartInstances.activities = new Chart(ctx3, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(activityTypes),
+                        datasets: [{ data: Object.values(activityTypes), backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#ef4444'], borderColor: '#fff', borderWidth: 2 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+            }
+
+            // Incidents Chart
+            const ctx4 = document.getElementById('incidentsChart');
+            if (ctx4) {
+                if (chartInstances.incidents) chartInstances.incidents.destroy();
+                chartInstances.incidents = new Chart(ctx4, {
+                    type: 'radar',
+                    data: {
+                        labels: ['حالات سلوكية', 'مشاكل طارئة', 'مشاكل صيانة', 'زيارات مشرفين'],
+                        datasets: allData.slice(-7).map((data, index) => ({
+                            label: new Date(data.date).toLocaleDateString('ar-SA'),
+                            data: [data.incidents.behavioralCases, data.incidents.emergencyIssues, data.incidents.maintenanceIssues, data.incidents.supervisorVisits],
+                            borderColor: '#2563eb',
+                            backgroundColor: `rgba(37, 99, 235, ${0.1 + (index * 0.15)})`,
+                            borderWidth: 2
+                        }))
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { r: { beginAtZero: true } } }
+                });
+            }
+        }
+
+        function generateInsights() {
+            if (allData.length === 0) return;
+
+            const d = allData[allData.length - 1];
+            const insights = [];
+            const tt = d.schoolOverview.totalTeachers || 1;
+            const ts = d.schoolOverview.totalStudents || 1;
+
+            if ((d.teachers.absent / tt) * 100 > 20) insights.push({ type: 'danger', title: '⚠️ معدل غياب المعلمين مرتفع', content: `${((d.teachers.absent / tt) * 100).toFixed(1)}% غياب` });
+            if (d.teachers.waitingClasses > 0) insights.push({ type: 'warning', title: '⏳ حصص انتظار', content: `${d.teachers.waitingClasses} حصص انتظار` });
+            if ((d.students.present / ts) * 100 < 80) insights.push({ type: 'danger', title: '🚨 حضور الطلاب منخفض', content: `${((d.students.present / ts) * 100).toFixed(1)}%` });
+            if (d.operations.activitiesCount > 0) insights.push({ type: 'success', title: '🎯 أنشطة متنوعة', content: `${d.operations.activitiesCount} أنشطة اليوم` });
+            if ((d.incidents.behavioralCases + d.incidents.emergencyIssues) > 0) insights.push({ type: 'warning', title: '⚠️ حوادث', content: `${d.incidents.behavioralCases + d.incidents.emergencyIssues} حالات` });
+            if (d.incidents.maintenanceIssues > 0) insights.push({ type: 'warning', title: '🔧 صيانة', content: `${d.incidents.maintenanceIssues} مشاكل` });
+            if (d.teachers.absent === 0 && d.students.absent === 0 && d.admin.absent === 0) insights.push({ type: 'success', title: '🌟 حضور كامل', content: 'حضور 100%' });
+            if (insights.length === 0) insights.push({ type: 'info', title: '✨ جميع المؤشرات طبيعية', content: 'اليوم يسير بشكل طبيعي' });
+
+            document.getElementById('insightsContainer').innerHTML = insights.map(i => `
+                <div class="insight-item ${i.type}">
+                    <div class="insight-content">
+                        <h3>${i.title}</h3>
+                        <p>${i.content}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('schoolData');
+            if (saved) allData = JSON.parse(saved);
+        }
+
+        function exportToCSV() {
+            if (allData.length === 0) {
+                alert('لا توجد بيانات');
+                return;
+            }
+            let csv = 'التاريخ,حضور المعلمين %,حضور الطلاب %,حصص الانتظار,أنشطة,حوادث\n';
+            allData.forEach(d => {
+                csv += `${d.date},${((d.teachers.present / (d.schoolOverview.totalTeachers || 1)) * 100).toFixed(1)},${((d.students.present / (d.schoolOverview.totalStudents || 1)) * 100).toFixed(1)},${d.teachers.waitingClasses},${d.operations.activitiesCount},${d.incidents.behavioralCases + d.incidents.emergencyIssues}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'report.csv';
+            link.click();
+        }
+
+        function clearData() {
+            if (confirm('حذف جميع البيانات؟')) {
+                allData = [];
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Handle responsive design changes
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (document.getElementById('attendanceChart')) {
+                    updateCharts();
+                }
+            }, 250);
+        });
+
+        // Handle orientation changes
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                if (document.getElementById('attendanceChart')) {
+                    updateCharts();
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>
